@@ -1,3 +1,4 @@
+import {registerAFDC} from './langley.mjs';
 import {decodeAFDC,selectAFDC,afdcCSV} from './afdc-model.mjs';
 import {fetchBytes,point} from './model.mjs';
 const $=id=>document.getElementById(id),el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -29,6 +30,7 @@ $('afdc-update').addEventListener('click',show);
 $('afdc-export').addEventListener('click',()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([afdcCSV(near)],{type:'text/csv;charset=utf-8'}));a.download='chargegaps-afdc.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});
 try {
   capture=decodeAFDC(JSON.parse(new TextDecoder().decode(await fetchBytes('./data/afdc.json',25*1024*1024))));
+  queueMicrotask(()=>registerAFDC(capture));
   $('afdc-date').textContent=`${capture.recordCount.toLocaleString('en-CA')} Canadian records · captured ${new Date(capture.checkedAt).toISOString().slice(0,16).replace('T',' ')} UTC. Individual confirmation dates vary. This is not live stall availability.`;
   for(const name of [...new Set(capture.records.flatMap(r=>r.connectors))].sort())$('afdc-connector').append(new Option(name,name));
   show();

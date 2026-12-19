@@ -9,7 +9,8 @@
     "coverage",
     "Canada",
     "Open Charge Map",
-    "AFDC"
+    "AFDC",
+    "Langley"
   ],
   "icon": "map-pin",
   "url": "/chargegaps/",
@@ -18,7 +19,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Dated Open Charge Map exports and a separate Canadian AFDC catalogue, with local distance calculations and source dates.",
+    "detail": "Compare dated Open Charge Map exports and Canadian AFDC records, with a weekly Open Charge Map API sample for Langley, BC.",
     "cadence": "Weekly"
   }
 }

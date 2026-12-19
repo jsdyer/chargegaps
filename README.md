@@ -3,12 +3,12 @@
 [Open Charge Gaps](https://coolcode.ca/chargegaps/) explores charging locations from
 Open Charge Map country downloads. It helps inspect recorded coverage around any
 latitude/longitude, with connector, power, access, operator and region filters.
-Visitors require **no API key**. The owner uses Actions secret `DATA_GOV_API_KEY` for the separate Canadian AFDC capture.
+Visitors require **no API key**. The weekly collectors use repository secrets in GitHub Actions.
 
 ## Try it
 
 <!-- coolcode:guide -->
-Start with **Langley**, select a connector and minimum power, then compare the nearest matching record and the number inside your radius. Enter any valid coordinates to investigate another point; the shortcuts are optional. Distances are straight lines, not driving routes, and an empty result means no matching record in this capture—not proof that no charger exists. **Recorded access** and **Recorded status** include private, restricted and planned locations unless filtered. The source export date is prominent because these downloads can be much older than their retrieval date. Use the separate **Cross-check Canadian coverage with AFDC** section for the same point and radius; its filters and counts are independent, and overlapping directory counts must not be added. Save capture JSON to keep a portable record; imports and coordinate calculations stay in this tab.
+Start with **Langley**, select a connector and minimum power, then compare the nearest matching record and the number inside your radius. Enter any valid coordinates to investigate another point; the shortcuts are optional. Distances are straight lines, not driving routes, and an empty result means no matching record in this capture—not proof that no charger exists. **Recorded access** and **Recorded status** include private, restricted and planned locations unless filtered. The source export date is prominent because these downloads can be much older than their retrieval date. Use the separate **Cross-check Canadian coverage with AFDC** section for the same point and radius; its filters and counts are independent, and overlapping directory counts must not be added. In **Compare Langley records**, choose Walnut Grove and 5 km to see which Open Charge Map IDs appear in the API sample, the Canadian export or both. The fixed comparison is independent of your map search and imports. Save capture JSON to keep a portable record. Imports and coordinate calculations stay in this tab.
 <!-- /coolcode:guide -->
 
 1. Use a place shortcut or enter latitude, longitude and a 1–2,000 km radius.
@@ -78,9 +78,8 @@ in `web/app.mjs` along with provider terms when doing so. A default public tile
 service is not an unlimited hosting service.
 
 **Refresh and publish:** push config changes, then open Actions → **Charge Gaps ·
-Capture, check and publish** → **Run workflow**, check **Check and import the
-official country export** (`refresh`) and run on `main`. A normal code push only
-builds the retained data. Scheduled source checks run Mondays at **08:37 UTC**.
+Capture, check and publish** → **Run workflow**, check **Check the country
+export, AFDC and Langley** (`refresh`) and run on `main`. After initial setup a code push builds the retained data. Scheduled source checks run Mondays at **08:37 UTC**.
 They update the successful check time, but download/compile a new capture only
 when the source commit or country coverage changes. Unchanged source data stays
 clearly dated. Schedules can be delayed or disabled by GitHub; dates are authoritative.
@@ -88,7 +87,7 @@ clearly dated. Schedules can be delayed or disabled by GitHub; dates are authori
 The collector uses an ignored sparse checkout of the upstream export. Each country
 must exist and have records; duplicate IDs, country mismatches and suspicious drops
 fail the collection. Validation/build/browser checks must pass before a successful
-capture is committed and deployed. Failed runs leave the previous public deployment.
+capture is committed and deployed. A failed build leaves the previous public deployment intact. A rejected Langley check updates the status while preserving the last successful capture.
 Eight complete compressed captures are retained by default. Earlier captures stay
 usable when the watchlist changes; differing country coverage begins a new baseline.
 New or absent directory rows are not claimed as newly opened/closed chargers.
@@ -141,6 +140,16 @@ The separate AFDC section uses the U.S. Department of Energy / NRCan alternative
 
 Add **Settings → Secrets and variables → Actions → repository secret** named `DATA_GOV_API_KEY`, containing the key only. It is sent using `X-Api-Key` to the current official `developer.nlr.gov` API. URLs, captured records and logs never include it; raw responses are not saved. The older developer.nrel.gov hostname is not used. See [official API documentation](https://developer.nlr.gov/docs/transportation/alt-fuel-stations-v1/all/).
 
-The first main push without `web/data/afdc.json` collects it; later ordinary pushes reuse the successful snapshot. The existing weekly schedule and manual `refresh` action refresh both sources. Source failures prevent replacement of the public deployment. AFDC collector validates the full returned record count, Canadian electric coverage, IDs, coordinates and a maximum25% decline before writing atomically. Its `checkedAt` is retrieval time; each station's confirmation/update dates stay separate. Normal builds remain offline.
+The first main push without `web/data/afdc.json` collects it; later ordinary pushes reuse the successful snapshot. The existing weekly schedule and manual `refresh` action refresh all three sources. AFDC failures stop deployment. AFDC collector validates the full returned record count, Canadian electric coverage, IDs, coordinates and a maximum 25% decline before writing atomically. Its `checkedAt` is retrieval time; each station's confirmation/update dates stay separate. Normal builds remain offline.
 
 Local collection: `DATA_GOV_API_KEY` in the private environment, then `python3 scripts/refresh_afdc.py`. Never put the key in a command argument, public variable or source file.
+
+## Langley open-data comparison
+
+[Compare Langley records](https://coolcode.ca/chargegaps/#langley) follows three fixed reference points in Langley City, Willoughby and Walnut Grove. Select a 1, 3 or 5 km straight-line radius to compare Open Charge Map IDs inside each edition's circle. The Canadian export shows its publication date. The API and AFDC show retrieval dates. The AFDC number includes all access types and statuses and has its own IDs. Keep the totals separate because records can overlap. Differences can reflect edits, location corrections, licensing, coverage or timing. They do not establish charger openings or closures.
+
+The [official Open Charge Map API](https://openchargemap.org/develop) receives one fixed 12 km query around 49.1395, −122.6597 in Canada with `opendata=true`. Every selectable circle fits inside the query. No visitor location leaves the tab for this comparison. The collector also checks each provider's affirmative open-data flag and licence. It keeps only OCM IDs, titles, coordinates and provider attribution, recording the count excluded for licensing. See [OCM terms](https://openchargemap.org/about/terms) and the credits under the results. The tool shows no live stall availability.
+
+Configure the repository Actions secret `OPENCHARGEMAP_API_KEY`. Only the collector receives it, as an HTTP header. The first main push without a receipt, the Monday schedule and a manual `refresh` or `refresh_langley` on main run the check. The latter checks only this sample. Requests refuse redirects, capped or oversized results, malformed rows, duplicate IDs, incorrect geography, fewer than 25 usable rows and declines above 25%. The normalized file is `web/data/langley.json`. Raw responses, credentials and request details are excluded from the deployment.
+
+A failed check keeps the last accepted sample, publishes an explicit warning and marks the workflow unsuccessful after deployment. `api-health.json` contains only the binding name, status, UTC attempt and last success. `missing` and `rejected` indicate credential problems. `quota`, `upstream` and `invalid` distinguish limits, network or service trouble, and unexpected results. This receipt covers only the Open Charge Map API.

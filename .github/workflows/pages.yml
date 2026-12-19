@@ -6,7 +6,11 @@ on:
   workflow_dispatch:
     inputs:
       refresh:
-        description: Check and import the official country export
+        description: Check the country export, AFDC and Langley
+        type: boolean
+        default: false
+      refresh_langley:
+        description: Check the Langley Open Charge Map API sample
         type: boolean
         default: false
   schedule:
@@ -24,6 +28,7 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
+      langley: ${{ steps.langley.outputs.status }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -42,6 +47,14 @@ jobs:
         env:
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: python3 scripts/refresh_afdc.py
+      - name: Check Langley open data
+        id: langley
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name == 'schedule' || inputs.refresh || inputs.refresh_langley || hashFiles('web/api-health.json') == '')
+        env:
+          OPENCHARGEMAP_API_KEY: ${{ secrets.OPENCHARGEMAP_API_KEY }}
+        run: |
+          python3 scripts/langley.py
+          python3 -c 'import json; print("status=" + json.load(open("web/api-health.json"))[0]["status"])' >> "$GITHUB_OUTPUT"
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -72,6 +85,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add web/data
+          if test -f web/api-health.json; then git add web/api-health.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Retain charging-directory source checks"
             git push
@@ -112,3 +126,13 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: publish
+  report:
+    if: needs.build.outputs.langley != '' && needs.build.outputs.langley != 'ok'
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Flag unsuccessful Open Charge Map check after publishing status
+        run: |
+          echo "::error::Langley Open Charge Map refresh failed. See api-health.json for the check status."
+          exit 1

@@ -1,6 +1,7 @@
 """Exercise retained data, custom coordinates, safe search and mobile map layout."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -17,14 +18,41 @@ def main():
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temporary));threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
+                browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'));page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
                 # CI never downloads third-party map tiles. Test data/markers remain real.
                 page.route('https://tile.openstreetmap.org/**',lambda route:route.abort())
+                page.route('**/assets/tool-metrics.js',lambda route:route.fulfill(body='',content_type='application/javascript'))
+                if not (ROOT/'dist/data/langley.json').exists():
+                    # Test first-run and failed-check handling without saving fixture data to the site.
+                    captured='2026-12-16T12:00:00Z'
+                    page.route('**/api-health.json',lambda route:route.fulfill(json=[{
+                        'key':'OPENCHARGEMAP_API_KEY','status':'rejected','checkedAt':captured,'lastSuccessAt':captured}]))
+                    page.route('**/data/langley.json',lambda route:route.fulfill(json={
+                        'schema':'coolcode.chargegaps.langley.v1','checkedAt':captured,'radiusKm':12,
+                        'centre':{'lat':49.1395,'lon':-122.6597},'sourceRecords':1,'recordCount':1,'excludedLicence':0,
+                        'providers':{'1':{'title':'Test provider','license':'Test licence'}},
+                        'records':[{'id':18643,'lat':49.1044,'lon':-122.6606,'title':'<img src=x>','provider':1}]}))
                 page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
                 expect(page.locator('#save')).to_be_enabled(timeout=30000)
                 expect(page.locator('#source-summary')).to_contain_text('locations')
                 assert int(page.locator('#near-count').inner_text().replace(',',''))>0
                 expect(page.locator('#map canvas')).to_be_visible()
+                page.locator('a[href="#langley"]').click()
+                expect(page.locator('#langley-details')).to_be_visible(timeout=20000)
+                expect(page.locator('#langley-country')).not_to_have_text('—')
+                if not (ROOT/'dist/data/langley.json').exists():
+                    expect(page.locator('#langley-warning')).to_contain_text('refused access')
+                    expect(page.locator('#langley-results img')).to_have_count(0)
+                    expect(page.locator('#langley-results a').first).to_have_text('<img src=x>')
+                page.locator('#langley-point').select_option('2')
+                page.locator('#langley-radius').select_option('5')
+                expect(page.locator('#langley-centre')).to_contain_text('49.1750')
+                expect(page.locator('#langley-status')).to_contain_text('OCM IDs in both circles')
+                page.locator('#langley-match').select_option('both')
+                assert all(v=='Both editions' for v in page.locator('#langley-results strong').all_text_contents())
+                page.locator('#langley-match').select_option('')
+                expect(page.locator('#langley-results a').first).to_be_visible()
+                baseline=page.locator('#langley-status').inner_text()
                 page.get_by_role('button',name='Halifax',exact=True).click()
                 expect(page.locator('#lat')).to_have_value('44.6488')
                 expect(page.locator('#status')).to_contain_text('44.6488')
@@ -39,6 +67,7 @@ def main():
                 saved=Path(temporary)/'capture.json';download.value.save_as(saved)
                 page.locator('#import').set_input_files(str(saved));expect(page.locator('#capture')).to_have_value('import-1')
                 expect(page.locator('#change-summary')).to_contain_text('0 added')
+                expect(page.locator('#langley-status')).to_have_text(baseline)
                 if (ROOT/'dist/data/afdc.json').exists():
                     expect(page.locator('#afdc-date')).to_contain_text('Canadian records')
                     page.locator('#afdc-update').click()
@@ -53,6 +82,6 @@ def main():
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),page.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth})')
                 page.screenshot(path=str(screenshots/'mobile.png'),full_page=True)
                 assert not errors,errors;browser.close()
-            print('Browser checks passed: real capture, custom place, search, import/export and mobile map.')
+            print('Browser checks passed: real capture, Langley, custom place, search, import/export and mobile map.')
         finally:server.shutdown()
 if __name__=='__main__':main()
