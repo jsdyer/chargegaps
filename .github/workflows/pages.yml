@@ -30,7 +30,7 @@ jobs:
       publish: ${{ steps.identity.outputs.publish }}
       langley: ${{ steps.langley.outputs.status }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: true
       - uses: actions/setup-python@v6
