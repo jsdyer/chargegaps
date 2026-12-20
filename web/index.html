@@ -1,14 +1,54 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="strict-origin-when-cross-origin"><title>EV Charging Station Coverage Map · CoolCode</title><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./style.css">{{VISIT_COUNTER}}<script defer src="./vendor/leaflet/leaflet.js"></script><script type="module" src="./app.mjs"></script><link rel="canonical" href="https://coolcode.ca/chargegaps/">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="referrer" content="strict-origin-when-cross-origin"><title>EV Charging Station Coverage Map · CoolCode</title><link rel="stylesheet" href="./vendor/leaflet/leaflet.css"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./highway.css">{{VISIT_COUNTER}}<script defer src="./vendor/leaflet/leaflet.js"></script><script type="module" src="./app.mjs?v=highway"></script><link rel="canonical" href="https://coolcode.ca/chargegaps/">
 </head>
 <body><header class="top"><a href="https://coolcode.ca/" class="brand">CoolCode</a><span>THE INFRASTRUCTURE AROUND US</span><a href="#method">Sources & method</a></header>
-<main><section class="hero"><div><p class="eyebrow">EV CHARGING · A DATED RECORD</p><h1>Charge <em>Gaps.</em></h1><p class="deck">How far is the nearest listed charging station?</p><p class="intro">Choose a point and search radius. The map and distance list show recorded stations nearby, and you can filter by connector.</p><a class="jump" href="#explore">Explore the map</a> · <a class="jump" href="#langley">Compare Langley records</a></div><div class="hero-art" aria-hidden="true"><div class="route route-a"></div><div class="route route-b"></div><div class="charge-point p1"></div><div class="charge-point p2"></div><div class="charge-point p3"></div><div class="plug"><span>+</span><b>kW</b></div><div class="gap-label">FOLLOW THE GAPS</div></div></section>
-<div class="source-strip"><span id="source-summary">Loading the country export…</span><a href="#captures">Dated captures</a></div><p class="notice" id="source-age">This is a downloaded directory, not live charger availability. Check the operator before travelling.</p>
-<section id="explore" class="explore"><div class="section-heading"><div><p class="eyebrow">LOOK AROUND A POINT</p><h2>Put the map to work.</h2></div><div class="actions"><button id="save" disabled>Save capture JSON</button><button id="export" disabled>Export results CSV</button><label class="file-button">Import capture<input id="import" type="file" accept=".json,.gz,application/json,application/gzip"></label></div></div>
-<form id="filters" class="filters"><div class="coordinate-row"><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required value="49.1044"></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required value="-122.6606"></label><label>Radius · km<input id="radius" type="number" min="1" max="2000" step="1" value="25" required></label><button type="submit" class="primary">Find nearby locations</button></div><div id="presets" class="presets" aria-label="Starting places"></div><div class="filter-grid"><label>Find a location<input id="query" type="search" placeholder="Town, address, operator or OCM ID"></label><label>Connector<select id="connector"><option value="">Any connector</option></select></label><label>Minimum power · kW<input id="power" type="number" min="0" max="10000" value="0" step="1"></label><label>Operator<select id="operator"><option value="">Any operator</option></select></label><label>Recorded access<select id="usage"><option value="">Any access</option></select></label><label>Recorded status<select id="status-filter"><option value="">Any status</option></select></label><label>Province / region<select id="region"><option value="">All regions</option></select></label><button id="reset" type="button" class="quiet">Reset filters</button></div></form>
+<main>
+<section class="hero">
+  <p class="eyebrow">EV CHARGING · A DATED RECORD</p>
+  <h1>Charge <em>Gaps</em></h1>
+  <p class="deck">How far is the nearest listed charging station?</p>
+  <div class="road" aria-hidden="true"></div>
+</section>
+<nav class="signs" aria-label="Station directory">
+  <a href="#explore">Explore<span> the map</span></a>
+  <a href="#langley"><span>Compare </span>Langley<span> records</span></a>
+  <a href="#afdc">AFDC<span> directory</span></a>
+  <a href="#captures">Dated captures</a>
+</nav>
+<section id="explore" class="explore" aria-labelledby="point-title">
+<div class="start">
+  <div>
+    <h2 id="point-title">Pick a starting point</h2>
+    <label for="locate">Search every station in the capture</label>
+    <input id="locate" type="search" placeholder="Town, street, station or OCM ID" autocomplete="off" disabled aria-describedby="locator-note tile-privacy" aria-controls="locations">
+    <p id="tile-privacy" class="privacy">Coordinates and searches stay in this tab. <a href="#tiles">Street map</a> requests reveal the viewed area to OpenStreetMap.</p>
+    <p id="locator-note" tabindex="-1">Choose a listing to centre the map on its coordinates, or use a shortcut below.</p>
+    <p role="status" id="locator-status"></p>
+    <div id="locations"></div>
+    <div id="presets" class="presets" aria-label="Starting places"></div>
+    <p class="map-links"><a href="#radii">Compare radii ↓</a><a href="#map">Map ↓</a><a href="#list">List ↓</a></p>
+  </div>
+  <div class="edition">
+    <p class="eyebrow">OPEN CHARGE MAP</p>
+    <strong id="source-summary">Loading the country export…</strong>
+    <p id="source-age">This is a downloaded directory, not live charger availability. Check the operator before travelling.</p>
+    <a href="#captures">View capture</a>
+    <p data-coolcode-commitments>No CoolCode account · No ads · <a href="https://coolcode.ca/about/#our-commitments">How CoolCode works</a></p>
+  </div>
+</div>
+<form id="filters" class="filters">
+<div class="coordinate-row"><label>Latitude<input id="lat" type="number" min="-90" max="90" step="any" required value="49.1044"></label><label>Longitude<input id="lon" type="number" min="-180" max="180" step="any" required value="-122.6606"></label><label>Radius · km<input id="radius" type="number" min="1" max="2000" step="1" value="25" required></label><button type="submit" class="primary">Find nearby locations</button></div><div class="filter-grid"><label>Filter nearby records<input id="query" type="search" placeholder="Town, address, operator or OCM ID"></label><label>Connector<select id="connector"><option value="">Any connector</option></select></label><label>Minimum power · kW<input id="power" type="number" min="0" max="10000" value="0" step="1"></label><label>Operator<select id="operator"><option value="">Any operator</option></select></label><label>Recorded access<select id="usage"><option value="">Any access</option></select></label><label>Recorded status<select id="status-filter"><option value="">Any status</option></select></label><label>Province / region<select id="region"><option value="">All regions</option></select></label><button id="reset" type="button" class="quiet">Reset filters</button></div></form>
 <p id="status" role="status">Opening the retained capture…</p><div class="metrics"><div><strong id="near-count">—</strong><span>matching locations within radius</span></div><div><strong id="nearest">—</strong><span>nearest matching record · straight line</span></div><div><strong id="global-count">—</strong><span>matching records in this capture</span></div></div>
-<div class="workspace"><div class="map-column"><div id="map" aria-label="Charging location map"></div><p class="map-note" id="map-note">Blue: reference point · green: charging location · hollow: status unknown or not operational.</p><div class="map-actions"><button id="fit" type="button">Fit matching locations</button><label><input type="checkbox" id="tiles" checked>Street map</label><span id="tile-status"></span></div></div><aside class="detail"><p class="eyebrow">THE SOURCE RECORD</p><h3 id="record-title">Choose a charging location</h3><p id="record-address"></p><div id="record-detail"></div></aside></div>
-<div class="results-heading"><h3>Locations, nearest first</h3><span id="result-count"></span></div><div id="results" class="results"></div><p id="empty" hidden>No matching records within this radius. Increase the radius or loosen the filters. An empty result is a coverage gap in this capture, not proof that no charger exists.</p><div class="pager"><button id="prev" disabled>Previous</button><span id="page-label"></span><button id="next" disabled>Next</button></div></section>
+<section id="radii" aria-label="Compare search radii">
+  <div class="results-heading"><h3>How does the count change?</h3><a href="#list">Go to list ↓</a></div>
+  <p>Matching listings within each straight-line distance. Pick a distance to update your map and list.</p>
+  <div id="distance-options"></div>
+</section>
+<div class="workspace"><div class="map-column"><div id="map" aria-label="Charging location map"></div><p class="map-note" id="map-note">Blue: reference point · green: charging location · hollow: status unknown or not operational.</p><div class="map-actions"><button id="fit" type="button">Fit matching locations</button><label><input type="checkbox" id="tiles" checked>Street map</label><span id="tile-status"></span></div></div><aside class="detail" id="station" tabindex="-1" aria-labelledby="record-title">
+<a href="#list" id="return-list">View nearby list ↓</a><p class="eyebrow">THE SOURCE RECORD</p><h3 id="record-title">Choose a charging location</h3><p id="record-address"></p><div id="record-detail"></div></aside></div>
+<div class="results-heading" id="list"><h3>Locations, nearest first</h3><span id="result-count"></span><a href="#explore">Change point ↑</a></div>
+<div class="actions"><button id="save" disabled>Save capture JSON</button><button id="export" disabled>Export results CSV</button><label class="file-button">Import capture<input id="import" type="file" accept=".json,.gz,application/json,application/gzip"></label></div>
+<div id="results" class="results"></div><p id="empty" hidden>No matching records within this radius. Increase the radius or loosen the filters. An empty result is a coverage gap in this capture, not proof that no charger exists.</p><div class="pager"><button id="prev" disabled>Previous</button><span id="page-label"></span><button id="next" disabled>Next</button></div></section>
 <section id="langley" class="method" aria-labelledby="langley-title">
   <p class="eyebrow">LANGLEY, BC · WEEKLY DIRECTORY CHECK</p>
   <h2 id="langley-title">Which chargers appear in both editions?</h2>

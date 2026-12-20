@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 274" fill="none">
+  <defs>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#85d7d8"/><stop offset="1" stop-color="#348b94"/>
+    </linearGradient>
+    <linearGradient id="paint" x2="0" y2="1">
+      <stop stop-color="#ff8e5a"/><stop offset=".6" stop-color="#f15f3c"/><stop offset="1" stop-color="#cd3d2b"/>
+    </linearGradient>
+    <g id="fir" fill="currentColor">
+      <path d="M0 0l-21 57 9-5-19 50 20-7-26 51 34-10v24h6v-24l35 10-25-51 19 7-20-50 10 5z"/>
+    </g>
+    <g id="wheel">
+      <circle r="29" fill="#132c38"/><circle r="19" fill="#e8e9db"/>
+      <path fill="#5b7881" d="M-3-16h6L0-3zm15 4 4 7L3-1zM15 6l-4 7-9-11zM3 16h-6L0 3zm-14-3-5-7 13-4zm-5-18 4-7 9 11z"/>
+      <circle r="4" fill="#112b37"/>
+    </g>
+  </defs>
+  <!-- Shoreline and distant hills -->
+  <circle cx="487" cy="88" r="73" fill="#ffcc51"/>
+  <path d="M190 67h106l-35-4h-55zm153-27h133l-29-6h-27l-9-7-24 8h-27zm183 21h111l-31-8h-40l-14 5z" fill="#fffceb"/>
+  <path d="m69 161 89-63 39 21 103-63 40 37 33-11 57 37 58-18 66-35 120 54 66-44 100 19v79H70" fill="#88b7b5"/>
+  <path d="m211 111 89-55 40 37-33-16-6 13-7-14-30 25 7-13zm302-23 41-22 77 34-64-14-12-10z" fill="#fff9de"/>
+  <path d="m60 167 138-48 94-8 70 30 62-20 69 7 99-45 78 33 48-41 122-24v136H60" fill="#48878a"/>
+  <path d="M22 152h648v82H22z" fill="url(#lake)"/>
+  <path d="M283 162h77m-119 8h95m-159 7h77m43 6h85m11-15h54m-25-10h56" stroke="#dfebe0" stroke-width="2"/>
+  <path d="m34 139 44-37 65 20 27-6 72 18 84 9 41 9-343 9m353 2 82-20 88-3 121-58 172-18v122z" fill="#275963"/>
+  <g color="#24565c">
+    <use href="#fir" transform="translate(131 62) scale(.5)"/><use href="#fir" transform="translate(167 88) scale(.4)"/>
+    <use href="#fir" transform="translate(196 99) scale(.3)"/><use href="#fir" transform="translate(218 98) scale(.39)"/>
+    <use href="#fir" transform="translate(256 110) scale(.22)"/>
+    <use href="#fir" transform="translate(497 91) scale(.48)"/><use href="#fir" transform="translate(545 78) scale(.47)"/>
+  </g>
+  <path fill="#9cb962" d="M0 172c145 13 213 39 296 8l172-11 161 5 211-55v155H0"/>
+  <path fill="#33545a" d="M0 253c49-37 277-38 317-53s-108-29-174-43h22c73 10 307 18 286 34l389 21v62H0"/>
+  <path d="M223 274c113-68 319-85 159-99l-172-15" stroke="#f5f0c5" stroke-width="4"/>
+  <path d="M1 259c55-44 293-45 321-59s-65-26-121-34" stroke="#f5f0c5" stroke-width="4"/>
+  <path d="M0 294c115-62 363-78 366-98s-28-16-157-32" stroke="#ffd556" stroke-width="5" stroke-dasharray="100 16 56 12 24 10 19 7 12 4 8 4 5 4"/>
+  <path d="M247 274c172-81 430-82 593-69v69" fill="#537980"/>
+  <path fill="#153e47" d="m495 167 141-60 204 10v84z"/>
+  <g color="#143d47">
+    <use href="#fir" transform="translate(603 43) scale(.86)"/><use href="#fir" transform="translate(649 27) scale(.9)"/>
+    <use href="#fir" transform="translate(690 56) scale(.74)"/><use href="#fir" transform="translate(757 28) scale(.97)"/>
+    <use href="#fir" transform="translate(812 -21) scale(1.32)"/>
+  </g>
+  <path d="M740 263H303l58-20h412z" fill="#243f4c"/>
+  <!-- Charger, cord and parking stripes -->
+  <path d="M773 247h39l-11 27h-49zM289 274l76-36h25l-67 36z" fill="#fbfcdb"/>
+  <rect x="685" y="225" width="78" height="23" rx="3" fill="#122b38"/>
+  <rect x="690" y="62" width="67" height="169" rx="8" fill="#adc9c4"/>
+  <rect x="690" y="62" width="52" height="169" rx="8" fill="#f1f9e7"/>
+  <rect x="696" y="72" width="40" height="58" rx="3" fill="#0e3341"/>
+  <path d="m719 80-16 24h10l-2 18 18-26h-11z" fill="#ffee4e"/>
+  <path d="M698 142h36m-36 6h36m-36 6h36" stroke="#7ba5a4" stroke-width="2"/>
+  <path stroke="#0a2434" stroke-width="7" d="M755 112c25 0 25 122-5 121s-2-26-31-26"/>
+  <!-- Electric hatchback -->
+  <path d="M341 235h321l-8-40-269-4z" fill="#091c26"/>
+  <path d="M323 220q0-32 12-37l80-18 59-39q10-7 22-8 52-4 100 4l59 33 6 46 7 4v20l-15 8h-13c0-50-68-52-68 0H436c0-48-70-53-70 1l-41-4z" fill="url(#paint)"/>
+  <path fill="#ffce90" d="m329 189 6-6 80-18 62-41 23-5-20 10-61 40z"/>
+  <path fill="#153648" d="m432 164 49-33q8-5 23-5 44-1 86 3l41 25-32 6z"/>
+  <path fill="#7ab5bf" d="m450 159 35-25 19-4 6 1-2 27zm76-2-3-26 44 1 13 24zm64-3-14-21 13 1 30 18z"/>
+  <path fill="#fff" opacity=".43" d="m451 158 35-24 11-2-30 26zm80-2 19-24h13l-21 24z"/>
+  <path d="m425 170 24 53m-2 0h115l10-29 11-11 3-18m-67 1 6 57" stroke="#af3e26" stroke-width="2"/>
+  <path d="M468 177h16m65-2h16M438 158l7 9" stroke="#102d3e" stroke-linecap="round" stroke-width="5"/>
+  <path d="M336 190l34-3-10 11-30 2zm-3 23h16v4h-16z" fill="#fffcd6"/>
+  <path d="m654 164-28 2 11 11 21 2z" fill="#8e1e29"/>
+  <path d="M448 219h115m-233 6h27" stroke="#782824" stroke-width="4"/>
+  <use href="#wheel" x="401" y="229"/><use href="#wheel" x="606" y="229"/>
+  <path d="M640 190h20v8h-20z" fill="#122a37"/>
+  <path d="M644 194h13c31 0 8 54 41 54s36-65 20-71" stroke="#0b2737" stroke-width="7"/>
+  <rect x="709" y="170" width="15" height="12" rx="3" fill="#0b2737"/>
+</svg>

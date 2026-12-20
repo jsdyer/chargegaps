@@ -32,3 +32,34 @@ export function compare(a,b){if(JSON.stringify([...a.coverage].sort())!==JSON.st
 export function csv(records,lookup){const q=x=>{let s=String(x??'');if(/^[=+@\t\r-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const rows=[['OCM ID','Title','Town','Region','Country','Latitude','Longitude','Straight-line km','Maximum reported kW','Recorded access','Recorded status','Operator','Last verified','Provider','Provider licence','Source']];for(const r of records)rows.push([r.id,r.title,r.town,r.region,r.country,r.lat,r.lon,r.distance.toFixed(3),maxPower(r),lookup.usage[r.usage]||'Unknown',lookup.status[r.status]||'Unknown',lookup.operators[r.operator]||'Unknown',r.verified,lookup.providers[r.provider].title,lookup.providers[r.provider].license,sourceUrl(r.id)]);return '\uFEFF'+rows.map(r=>r.map(q).join(',')).join('\r\n');}
 export async function bounded(stream,max){const reader=stream.getReader(),chunks=[];let size=0;try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max)throw Error('The capture is larger than the supported limit.');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}const out=new Uint8Array(size);let offset=0;for(const c of chunks){out.set(c,offset);offset+=c.length;}return out;}
 export async function fetchBytes(url,max,timeout=30000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error(`Request returned HTTP ${r.status}.`);return await bounded(r.body,max);}catch(e){if(controller.signal.aborted)throw Error('Download timed out. Reload to try again.');throw e;}finally{clearTimeout(timer);}}
+
+
+// The locator searches the entire active capture independently of nearby filters.
+const plain = text => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+export function stationIndex(records){
+  return records.map(record=>({record, text:plain(record.search)}));
+}
+
+export function stationChoices(index, input, limit=5){
+  const query=plain(input.trim());
+  const terms=query.split(/\s+/).filter(Boolean);
+  let count=0;
+  const items=[];
+  if(query)for(const {record,text} of index){
+    if(!terms.every(word=>text.includes(word)))continue;
+    count++;
+    if(String(record.id)===query)items.unshift(record);
+    else if(items.length<limit)items.push(record);
+  }
+  return {count,items:items.slice(0,limit)};
+}
+
+// Records are sorted nearest first. Count inclusive circles, not distance bands.
+export function radiusCounts(records,current){
+  const choices=[...new Set([5,10,25,50,100,Number(current)])].sort((a,b)=>a-b);
+  let count=0;
+  return choices.map(km=>{
+    while(count<records.length && records[count].distance<=km)count++;
+    return {km,count};
+  });
+}

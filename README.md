@@ -18,6 +18,12 @@ Start with **Langley**, select a connector and minimum power, then compare the n
 5. Import a previous `.json`/`.json.gz` capture to inspect it. An imported capture is
    compared with the previously viewed capture only when country coverage matches.
 
+### Starting from another location
+
+Use **Search every station in the capture** to find a town, address, station or Open Charge Map ID without knowing the coordinates. It ignores the current radius and filters, accepts unaccented spellings and shows up to five matches. Use the arrow keys to focus a suggestion and press Enter to select it, or tap a listing. Escape closes the suggestions. Selecting a record uses its own coordinates as the new origin. If the record passes your nearby filters, it appears at zero distance. The station may be outside the town centre.
+
+The nearby filters remain in effect. **Compare radii** shows cumulative counts under these filters. Each count includes matches at exactly that distance. Pick a distance to apply it to the map and list. **Filter nearby records** narrows the results without moving the starting point. Open a listing for its source record and use **Return to this listing** to resume browsing at the same row.
+
 The initial real download contains **18,798** geolocated, explicitly open-licensed
 Canadian records, from **18,804** source rows. Six rows lacked an explicit open-data
 licence and were excluded. These numbers describe the first capture, not fixed
